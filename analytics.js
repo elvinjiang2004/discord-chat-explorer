@@ -278,8 +278,13 @@ const explorerAnalytics = (() => {
         const authorCounts = new Map();
         let total = 0;
 
-        if (!clauses.length) {
-            return { hasQuery: false, matches, authorCounts, total };
+        if (clauses.every(({ text }) => !text.trim())) {
+            const ranges = [];
+            for (const message of messages) {
+                matches.push({ message, ranges, count: 1 });
+                addCount(authorCounts, message.authorId);
+            }
+            return { hasQuery: false, showAll: true, matches, authorCounts, total: matches.length };
         }
         // Each AND group is evaluated on its own, with OR between groups.
         const groups = [[]];

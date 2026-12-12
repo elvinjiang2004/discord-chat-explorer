@@ -13,7 +13,7 @@ Choose **Load snapshot** to open an exported JSON file. The browser loads the fi
 The header shows the snapshot date and its imported messages, members, channels, and date range. Use **Channel** and the date range to narrow any page. Use **From member** in Search, Overview, or Media to focus on one person. Members has its own profile picker. Dates and calendar periods use the browser's time zone.
 
 - **Overview** shows posting leaders, active days and months, favorite words and animal names, busiest channels, and media and link totals.
-- **Search** supports **Whole word** and **Contains text**, plus **+ Add query** to combine conditions with **AND** or **OR**. Matching snippets highlight the search terms. The timeline colors the top five authors by count and groups the rest. Choose **Monthly** for calendar-month bars. Use **Used by** to rank members by **Total count** or **Proportion of messages**.
+- **Search** supports **Whole word** and **Contains text**, plus **+ Add query** to combine conditions with **AND** or **OR**. Submit a blank search to browse all messages within the selected filters. Matching snippets highlight the search terms. The timeline colors the top five authors by count and groups the rest. Choose **Monthly** for calendar-month bars. Use **Used by** to rank members by **Total count** or **Proportion of messages**.
 - **Members** shows message and media counts and lets you switch between **Most-used words** and **Most unique words**.
 - **Media** ranks GIFs, still images, videos, other files, X.com links, YouTube links, Instagram links, and other links.
 

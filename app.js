@@ -227,7 +227,7 @@
     }
 
     function makeSnippet(text, ranges) {
-        const first = ranges[0];
+        const first = ranges[0] ?? { start: 0, end: 0 };
         const start = Math.max(0, first.start - 54);
         const end = Math.min(text.length, Math.max(start + 180, first.end + 48));
         const snippet = create("p", undefined, "snippet");
@@ -495,24 +495,28 @@
     function renderSearch(messages) {
         const results = searchMessages(messages, queries);
         const combined = queries.length > 1;
-        const unit = combined ? "message" : "use";
+        const showResults = results.showAll || results.hasQuery;
+        const unit = results.showAll || combined ? "message" : "use";
         const queryText = queries[0].text;
-        const title = combined ? "Matching messages over time" : `Uses of "${queryText}" over time`;
+        const title = results.showAll ? "Messages over time"
+            : combined ? "Matching messages over time" : `Uses of "${queryText}" over time`;
         const rankedAuthors = rankings(results.authorCounts, memberLabels);
-        byId("search-results").hidden = !results.hasQuery;
-        byId("usage-title").textContent = results.hasQuery ? title : "Uses over time";
-        activeSearch = results.hasQuery ? buildSearchResult(results, rankedAuthors, unit, messages) : null;
+        byId("search-results").hidden = !showResults;
+        byId("usage-title").textContent = showResults ? title : "Uses over time";
+        byId("matches-title").textContent = results.showAll ? "Messages" : "Matching messages";
+        activeSearch = showResults ? buildSearchResult(results, rankedAuthors, unit, messages) : null;
         renderUsageChart();
         byId("match-details").hidden = results.matches.length === 0;
-        if (!results.hasQuery) {
+        if (!showResults) {
             if (queries.some(({ text }) => !text)) {
-                setNotice("search-status", combined ? "Enter text in each query." : "Enter a word or phrase to search.");
+                setNotice("search-status", "Enter text in each query.");
             } else {
                 setNotice("search-status", "Choose Contains text to search for punctuation or emoji on its own.");
             }
         } else if (results.matches.length === 0) {
             const selection = combined ? "these queries" : `“${queryText}”`;
-            setNotice("search-status", `No messages match ${selection} with the selected filters.`);
+            setNotice("search-status", results.showAll ? "No messages match the selected filters."
+                : `No messages match ${selection} with the selected filters.`);
         } else {
             setNotice("search-status");
             renderSearchRankings();

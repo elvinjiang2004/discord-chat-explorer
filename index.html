@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Search a Discord message snapshot and explore word use and media activity.">
+    <title>Discord Chat Explorer</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="sample-snapshot.js"></script>
+    <script defer src="analytics.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="#search">
+            <span class="brand-icon" aria-hidden="true"></span>
+            Discord Chat Explorer
+        </a>
+        <nav class="navigation" aria-label="Explorer">
+            <a data-route="overview" href="#overview">Overview</a>
+            <a data-route="search" href="#search" aria-current="page">Search</a>
+            <a data-route="members" href="#members">Members</a>
+            <a data-route="media" href="#media">Media</a>
+        </nav>
+        <div class="snapshot-controls">
+            <span id="source-label" class="source-label">Fictional snapshot</span>
+            <button id="load-snapshot" class="load-button" type="button">Load snapshot</button>
+            <input id="snapshot-file" type="file" accept=".json,application/json" hidden>
+            <button id="restore-sample" class="sample-button" type="button" hidden>Restore fictional snapshot</button>
+        </div>
+    </aside>
+
+    <main class="workspace" id="main">
+        <header class="snapshot-header">
+            <div>
+                <p id="server-name" class="server-name"></p>
+                <p id="coverage" class="snapshot-detail"></p>
+            </div>
+            <p id="snapshot-date" class="snapshot-detail"></p>
+        </header>
+        <p id="file-status" class="notice" role="status" hidden></p>
+
+        <div class="filters" role="group" aria-label="Filter messages">
+            <label class="channel-filter">Channel
+                <select id="channel-filter"></select>
+            </label>
+            <label id="member-filter-label" class="member-filter">From member
+                <select id="member-filter"></select>
+            </label>
+            <label>From
+                <input type="date" id="start-date">
+            </label>
+            <label>Through
+                <input type="date" id="end-date">
+            </label>
+            <button id="clear-filters" class="text-button" type="button" hidden>Clear filters</button>
+        </div>
+        <p id="filter-status" class="notice" role="status" hidden></p>
+
+        <section data-page="overview" aria-labelledby="overview-title" hidden>
+            <h1 id="overview-title">Overview</h1>
+            <p id="overview-status" class="notice" role="status" hidden>No messages match the selected filters.</p>
+            <div id="overview-results">
+                <div class="overview-spotlight">
+                    <section class="panel overview-leader" aria-labelledby="overview-leader-title">
+                        <h2 id="overview-leader-title">Most messages sent</h2>
+                        <p id="overview-leader-name" class="overview-leader-name"></p>
+                        <p class="overview-message-total"><strong id="overview-leader-total"></strong> <span id="overview-leader-unit"></span></p>
+                        <p id="overview-leader-share" class="overview-leader-share" hidden></p>
+                    </section>
+                    <section class="panel overview-summary" aria-labelledby="overview-summary-title">
+                        <h2 id="overview-summary-title">Activity at a glance</h2>
+                        <dl id="overview-glance" class="overview-glance"></dl>
+                    </section>
+                </div>
+
+                <div class="overview-grid">
+                    <section class="panel overview-card overview-months" aria-labelledby="overview-months-title">
+                        <h2 id="overview-months-title">Most active months</h2>
+                        <ol id="overview-months" class="rankings"></ol>
+                    </section>
+                    <section class="panel overview-card overview-words" aria-labelledby="overview-words-title">
+                        <h2 id="overview-words-title">Favorite words</h2>
+                        <p class="panel-note">Excludes URLs and common words such as “the” and “and.”</p>
+                        <p id="overview-word-status" class="notice" hidden>No words to rank in this selection.</p>
+                        <ol id="overview-words" class="rankings"></ol>
+                    </section>
+                    <section class="panel overview-card overview-animals" aria-labelledby="overview-animals-title">
+                        <h2 id="overview-animals-title">Favorite animals</h2>
+                        <p class="panel-note">Counts mentions of common animal names, including plurals.</p>
+                        <p id="overview-animal-status" class="notice" hidden>No animal names found in this selection.</p>
+                        <ol id="overview-animals" class="rankings"></ol>
+                    </section>
+                    <section class="panel overview-card overview-channels" aria-labelledby="overview-channels-title">
+                        <h2 id="overview-channels-title">Busiest channels</h2>
+                        <ol id="overview-channels" class="rankings"></ol>
+                    </section>
+                    <section class="panel overview-card overview-media" aria-labelledby="overview-media-title">
+                        <h2 id="overview-media-title">Media and links</h2>
+                        <p class="panel-note">Each message counts once per category.</p>
+                        <p id="overview-media-status" class="notice" hidden>No media or links in this selection.</p>
+                        <ol id="overview-media" class="rankings"></ol>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section data-page="search" aria-labelledby="search-title">
+            <h1 id="search-title">Search messages</h1>
+            <form id="search-form" class="search-form" role="search">
+                <div id="query-rows" class="query-rows">
+                    <div class="query-row">
+                        <select class="query-operator" aria-label="Operator for query 1" hidden>
+                            <option value="AND">AND</option>
+                            <option value="OR">OR</option>
+                        </select>
+                        <input id="search-query" class="query-text" type="search" aria-label="Query 1" value="good game" placeholder="Enter a word or phrase">
+                        <select class="query-mode" aria-label="Match type for query 1">
+                            <option value="word">Whole word</option>
+                            <option value="contains">Contains text</option>
+                        </select>
+                        <button class="remove-query" type="button" aria-label="Remove query 1" hidden>×</button>
+                    </div>
+                </div>
+                <p id="query-logic-note" class="panel-note" hidden>AND is evaluated before OR.</p>
+                <div class="search-actions">
+                    <button id="add-query" class="secondary-button" type="button"><span aria-hidden="true">+</span> Add query</button>
+                    <button class="primary-button" type="submit">Search</button>
+                </div>
+            </form>
+            <p id="search-status" class="notice" role="status" hidden></p>
+            <div id="search-results">
+                <section class="panel usage-panel" aria-labelledby="usage-title">
+                    <div class="usage-header">
+                        <div>
+                            <h2 id="usage-title">Uses over time</h2>
+                            <p id="usage-interval" class="panel-note"></p>
+                        </div>
+                        <label class="usage-view">Time interval
+                            <select id="usage-view">
+                                <option value="auto">Automatic</option>
+                                <option value="month">Monthly</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p id="usage-status" class="notice" hidden></p>
+                    <div id="usage-chart" hidden>
+                        <ul id="usage-legend" class="usage-legend" aria-label="Chart colors"></ul>
+                        <div id="usage-scroll" class="usage-scroll">
+                            <div id="usage-chart-layout" class="usage-chart-layout">
+                                <div id="usage-values" class="usage-values" aria-hidden="true"></div>
+                                <div class="usage-plot">
+                                    <div id="usage-gridlines" class="usage-gridlines" aria-hidden="true"></div>
+                                    <div id="usage-bars" class="usage-bars" role="group" aria-label="Uses by period"></div>
+                                </div>
+                                <div id="usage-dates" class="usage-dates" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                        <p id="usage-detail" class="usage-detail"></p>
+                    </div>
+                </section>
+                <div id="match-details" class="search-details">
+                    <section class="panel" aria-labelledby="authors-title">
+                        <div class="ranking-header">
+                            <h2 id="authors-title">Used by</h2>
+                            <label>
+                                <span class="visually-hidden">Rank members by</span>
+                                <select id="author-ranking">
+                                    <option value="count">Total count</option>
+                                    <option value="proportion">Proportion of messages</option>
+                                </select>
+                            </label>
+                        </div>
+                        <ol id="author-rankings" class="rankings"></ol>
+                    </section>
+                    <section class="panel" aria-labelledby="matches-title">
+                        <h2 id="matches-title">Matching messages</h2>
+                        <ol id="matching-messages" class="messages"></ol>
+                        <button id="more-matches" class="text-button" type="button" hidden>Show more messages</button>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section data-page="members" aria-labelledby="members-title" hidden>
+            <h1 id="members-title">Member profiles</h1>
+            <label class="member-picker">Member
+                <select id="member-select"></select>
+            </label>
+            <p id="member-status" class="notice" hidden>This snapshot has no members.</p>
+            <div id="member-profile" class="profile-details">
+                <section class="panel" aria-labelledby="member-activity-title">
+                    <div class="profile-header">
+                        <div id="profile-avatar" class="avatar profile-avatar" aria-hidden="true"></div>
+                        <h2 id="member-activity-title"></h2>
+                    </div>
+                    <dl id="member-metrics" class="profile-metrics"></dl>
+                </section>
+                <section class="panel" aria-labelledby="words-title">
+                    <div class="ranking-header">
+                        <h2 id="words-title">Words</h2>
+                        <label>
+                            <span class="visually-hidden">Word ranking</span>
+                            <select id="word-ranking">
+                                <option value="frequency">Most-used words</option>
+                                <option value="distinctive">Most unique words</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="panel-note">URLs and common words such as “the” and “and” are omitted.</p>
+                    <p id="unique-word-note" class="panel-note" hidden></p>
+                    <p id="word-status" class="notice" role="status" hidden></p>
+                    <ol id="word-rankings" class="rankings"></ol>
+                </section>
+            </div>
+        </section>
+
+        <section data-page="media" aria-labelledby="media-title" hidden>
+            <h1 id="media-title">Media rankings</h1>
+            <fieldset class="media-tabs" id="media-types">
+                <legend class="visually-hidden">Media and link categories</legend>
+                <label><input type="radio" name="media" value="gif" checked><span>GIFs</span></label>
+                <label><input type="radio" name="media" value="image"><span>Images</span></label>
+                <label><input type="radio" name="media" value="video"><span>Videos</span></label>
+                <label><input type="radio" name="media" value="file"><span>Other files</span></label>
+                <label><input type="radio" name="media" value="xLink"><span>X.com links</span></label>
+                <label><input type="radio" name="media" value="youtubeLink"><span>YouTube links</span></label>
+                <label><input type="radio" name="media" value="instagramLink"><span>Instagram links</span></label>
+                <label><input type="radio" name="media" value="otherLink"><span>Other links</span></label>
+            </fieldset>
+            <section class="panel media-panel" aria-labelledby="media-count-title">
+                <h2 id="media-count-title"></h2>
+                <p class="panel-note">Each message counts once for the selected category.</p>
+                <p id="media-status" class="notice" hidden>No messages in this category with the selected filters.</p>
+                <ol id="media-rankings" class="rankings"></ol>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

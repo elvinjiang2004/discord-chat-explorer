@@ -1,0 +1,5 @@
+# Local Discord settings and exports
+*.local.json
+/snapshots/
+discord-snapshot*.json
+discord-snapshot-*.tmp
